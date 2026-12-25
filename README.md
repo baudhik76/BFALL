@@ -6,6 +6,8 @@
   </picture>
 </h1>
 
+<p align="center"><b>BFALL Windows distribution:</b> <a href="https://github.com/baudhik76/BFALL/releases">downloads</a> | <a href="BFALL_WINDOWS.md">installation and troubleshooting</a></p>
+
 <p align="center">
   <a href="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push" alt="CI on main"></a>
   <a href="https://github.com/walidboulanouar/freefall/releases/latest"><img src="https://img.shields.io/github/v/release/walidboulanouar/freefall?label=release" alt="Latest release"></a>
