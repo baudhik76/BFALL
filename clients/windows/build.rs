@@ -59,4 +59,5 @@ fn main() {
         .expect("start the Windows SDK resource compiler");
     assert!(status.success(), "compile BFALL.exe resources");
     println!("cargo:rustc-link-arg-bin=bfall={}", resource.display());
+    println!("cargo:rustc-link-arg-bin=bfall-desktop={}", resource.display());
 }

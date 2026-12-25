@@ -41,6 +41,11 @@ pub fn bundled_python(exe: &Path) -> Option<PathBuf> {
 /// `token`: the owner token the brain proves to this client.
 pub fn command(python: &Path, addr: SocketAddr, token: &str) -> Command {
     let mut cmd = Command::new(python);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
     // -I: isolated, so user site-packages, PYTHONPATH and PYTHONUSERBASE
     // cannot load code into the brain (as bfall-brain.cmd).
     cmd.args(["-I", "-B", "-m", "freefall.cli", "serve", "--host"])

@@ -1,5 +1,20 @@
 # BFALL for Windows
 
+Open **BFALL** from the Start menu to launch the floating companion. For a
+portable build, run `bin\bfall-desktop.exe` from the extracted folder.
+
+Choose a speech provider, click **Talk**, and review the privacy prompt. Click
+**Finish talking** when you have finished. The companion uses the same BFALL
+brain to transcribe the request and plan a response using the shared display.
+BFALL reads text responses aloud through the Windows voice. **Ask** submits a
+typed request. **Stop** or Esc twice ends a request.
+
+The companion uses Guide mode. A model can explain what is on screen and
+point to a location. Configure a model provider and its API key in the existing
+BFALL brain settings. The OpenAI and Gemini speech options use the corresponding
+provider keys from that same configuration. **BFALL Terminal** opens the
+command-line client.
+
 The Windows client: the shared Rust core (`../core`) plus real Windows
 backends. One binary, `bfall`, talks to the brain over the loopback
 WebSocket like the macOS app does.

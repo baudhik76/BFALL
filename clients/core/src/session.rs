@@ -370,6 +370,39 @@ impl<T: Transport> Client<T> {
         self.send(ev::INPUT_TEXT_APPEND, &json!({ "text": text }))
     }
 
+    /// Stream mono 24 kHz PCM16 to the brain during a consented utterance.
+    pub fn send_audio(&mut self, seq: u32, pcm: &[u8]) -> Result<(), String> {
+        if self.stopped || self.session.is_none() {
+            return Err("no active voice session".into());
+        }
+        if pcm.is_empty() || pcm.len() % 2 != 0 {
+            return Err("audio must contain whole PCM16 samples".into());
+        }
+        self.t
+            .send_binary(media::encode(MediaKind::AudioIn, self.now(), seq, pcm))
+    }
+
+    /// Ask the existing speech pipeline to finish transcribing an utterance.
+    pub fn end_audio(&mut self) -> Result<(), String> {
+        self.send(ev::INPUT_AUDIO_END, &json!({}))
+    }
+
+    /// Map an explicit Guide point against the retained frame it refers to.
+    /// This mark is display-only and never sends mouse input.
+    pub fn guide_point(&self, command: &WireCommand) -> Option<(f64, f64)> {
+        if self.cfg.mode != Mode::Guide || self.stopped {
+            return None;
+        }
+        let mut words = command.line.split_whitespace();
+        if words.next()? != "point" {
+            return None;
+        }
+        let x = words.next()?.parse::<i64>().ok()?;
+        let y = words.next()?.parse::<i64>().ok()?;
+        let seq = command.frame_seq.or(command.seq)?;
+        self.frames.iter().find(|(id, _)| *id == seq)?.1.to_global(x, y).ok()
+    }
+
     /// Capture and send one frame if the scope allows it, then the target's
     /// element table (Private mode). Returns whether a frame was sent.
     pub fn capture_once(&mut self) -> Result<bool, String> {
@@ -989,6 +1022,29 @@ impl<T: Transport> Drop for Client<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn desktop_voice_sends_pcm_then_the_transcription_boundary() {
+        let (transport, mut brain) = crate::transport::mem_pair();
+        let (backends, _) = crate::fakes::backends(None);
+        let mut client = Client::new(ClientConfig::new("freefall-windows"), transport, backends);
+        assert!(client.send_audio(1, &[0, 0]).is_err());
+        client.session = Some("desktop".into());
+        assert!(client.send_audio(1, &[0]).is_err());
+        client.send_audio(2, &[0x12, 0x34, 0, 0]).unwrap();
+        client.end_audio().unwrap();
+        let Some(Incoming::Binary(bytes)) = brain.recv(Duration::from_secs(1)).unwrap() else {
+            panic!("expected PCM16");
+        };
+        let (kind, _, seq, pcm) = media::decode(&bytes).unwrap();
+        assert_eq!((kind, seq, pcm), (MediaKind::AudioIn, 2, &[0x12, 0x34, 0, 0][..]));
+        let Some(Incoming::Text(end)) = brain.recv(Duration::from_secs(1)).unwrap() else {
+            panic!("expected audio end");
+        };
+        let value: Value = serde_json::from_str(&end).unwrap();
+        assert_eq!(value["type"], "input.audio.end");
+        assert_eq!(value["session"], "desktop");
+    }
 
     #[test]
     fn a_refusal_hint_needs_one_unambiguous_input_family() {

@@ -23,6 +23,31 @@ function Test-Client([string] $Folder) {
   $Brain = Join-Path $Folder "bin\bfall-brain.cmd"
   $Help = & $Brain --help | Out-String
   if ($LASTEXITCODE -ne 0 -or $Help -notmatch "usage:") { throw "BFALL brain help failed: $Help" }
+
+  $Desktop = Join-Path $Folder "bin\bfall-desktop.exe"
+  if ((Get-Item -LiteralPath $Desktop).VersionInfo.ProductName -cne "BFALL") {
+    throw "BFALL is missing from the companion metadata"
+  }
+  $Companion = Start-Process -FilePath $Desktop -PassThru
+  try {
+    $Deadline = [DateTime]::UtcNow.AddSeconds(15)
+    do {
+      Start-Sleep -Milliseconds 100
+      $Companion.Refresh()
+      if ($Companion.HasExited) { throw "companion exited before showing its window ($($Companion.ExitCode))" }
+    } while (-not $Companion.MainWindowHandle -and [DateTime]::UtcNow -lt $Deadline)
+    if ($Companion.MainWindowTitle -cne "BFALL Companion") {
+      throw "expected the floating BFALL Companion window, got '$($Companion.MainWindowTitle)'"
+    }
+    if (-not $Companion.CloseMainWindow() -or -not $Companion.WaitForExit(5000)) {
+      throw "BFALL Companion did not close cleanly"
+    }
+    if ($Companion.ExitCode -ne 0) { throw "BFALL Companion exited with $($Companion.ExitCode)" }
+    Write-Host "Floating companion window: PASS"
+  } finally {
+    if (-not $Companion.HasExited) { $Companion.Kill() }
+    $Companion.Dispose()
+  }
 }
 
 $Work = Join-Path $env:RUNNER_TEMP ("bfall-" + [guid]::NewGuid())

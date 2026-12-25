@@ -59,7 +59,7 @@ def good() -> dict:
             {
                 "Shortcut": "BFALLStart",
                 "Directory_": "ProgramMenuFolder",
-                "Name": "BFALL",
+                "Name": "BFALL Terminal",
                 "Target": "[INSTALLFOLDER]bfall.cmd",
             }
         ],

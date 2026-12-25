@@ -52,7 +52,13 @@
       <Component Id="StartMenuEntry" Guid="48C9E25B-E72F-483C-B7D7-8046312B3E90">
         <Shortcut Id="BFALLStart"
                   Name="BFALL"
-                  Description="Start the BFALL brain and give it tasks"
+                  Description="Open the BFALL floating companion"
+                  Icon="BFALLIcon"
+                  Target="[INSTALLFOLDER]bin\bfall-desktop.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="BFALLTerminal"
+                  Name="BFALL Terminal"
+                  Description="Use the BFALL command-line client"
                   Icon="BFALLIcon"
                   Target="[INSTALLFOLDER]bfall.cmd"
                   WorkingDirectory="INSTALLFOLDER" />

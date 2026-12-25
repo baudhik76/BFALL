@@ -11,6 +11,10 @@ publish.workspace = true
 name = "bfall"
 path = "src/main.rs"
 
+[[bin]]
+name = "bfall-desktop"
+path = "src/bin/desktop.rs"
+
 # Win32 test target for the end-to-end test on windows-latest: a window with
 # a text field, a password field and a button. On other OSes it only says so.
 [[bin]]
@@ -40,6 +44,8 @@ features = [
     "Win32_Graphics_Dxgi_Common",
     "Win32_Graphics_Gdi",
     "Win32_Graphics_Imaging",
+    "Win32_Media_Audio",
+    "Win32_Media_Speech",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_LibraryLoader",

@@ -36,6 +36,7 @@ if (-not $Version) {
 $Logs = Split-Path -Parent $Msi
 $InstallDir = Join-Path $env:ProgramFiles "BFALL"
 $Shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\BFALL.lnk"
+$TerminalShortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\BFALL Terminal.lnk"
 $UninstallKeys = @(
   "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
   "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
@@ -107,9 +108,12 @@ if ($Launcher -match "[^\r]`n") { throw "bfall.cmd was installed with LF-only li
 
 if (-not (Test-Path -LiteralPath $Shortcut)) { throw "no Start menu entry at $Shortcut" }
 $Link = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
-$Want = Join-Path $InstallDir "bfall.cmd"
+$Want = Join-Path $InstallDir "bin\bfall-desktop.exe"
 if ($Link.TargetPath -ne $Want) { throw "the Start menu entry points at '$($Link.TargetPath)', expected '$Want'" }
 Write-Host "Start menu: BFALL -> $($Link.TargetPath)"
+if (-not (Test-Path -LiteralPath $TerminalShortcut)) { throw "no BFALL Terminal shortcut" }
+$TerminalLink = (New-Object -ComObject WScript.Shell).CreateShortcut($TerminalShortcut)
+if ($TerminalLink.TargetPath -ne (Join-Path $InstallDir "bfall.cmd")) { throw "unexpected BFALL Terminal target" }
 
 $Python = Join-Path $InstallDir "brain\python\python.exe"
 & $Python -I -B -c "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
@@ -119,6 +123,7 @@ Write-Host "uninstall"
 Invoke-Msiexec @("/x", "`"$Msi`"", "/qn", "/norestart", "/l*v", "`"$(Join-Path $Logs 'uninstall.log')`"")
 if (Get-AppsEntry) { throw "Apps and features still lists BFALL after uninstall" }
 if (Test-Path -LiteralPath $Shortcut) { throw "the Start menu entry is still there after uninstall" }
+if (Test-Path -LiteralPath $TerminalShortcut) { throw "the terminal shortcut is still there after uninstall" }
 if (Test-Path -LiteralPath $InstallDir) { throw "$InstallDir is still there after uninstall" }
 if ((Get-MachinePathEntries) -contains $BinDir) { throw "machine PATH still has $BinDir after uninstall" }
 Write-Host "install check: PASS"

@@ -3,7 +3,7 @@ name: BFALL Windows packages
 on:
   workflow_dispatch:
   push:
-    branches: [bfall/windows-packaging]
+    branches: [bfall/windows-packaging, bfall/windows-companion]
     paths:
       - '.github/workflows/bfall-windows.yml'
       - 'clients/**'
@@ -29,12 +29,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Rust installation failed" }
           rustup default 1.98.1
           if ($LASTEXITCODE -ne 0) { throw "Rust selection failed" }
-          clients/windows/packaging/build-distribution.ps1
+          clients/windows/packaging/build-distribution.ps1 -Version 0.3.2
       - name: Verify install and uninstall
         shell: pwsh
         run: |
           $dist = "clients/windows/packaging/out/distribution"
-          clients/windows/packaging/check-msi.ps1 -Msi "$dist/BFALL-windows-x64.msi" -Version 0.3.1
+          clients/windows/packaging/check-msi.ps1 -Msi "$dist/BFALL-windows-x64.msi" -Version 0.3.2
           clients/windows/packaging/check-distribution.ps1 -Distribution $dist
       - name: Exercise the Windows client on the runner desktop
         shell: pwsh
@@ -43,6 +43,8 @@ jobs:
         run: |
           $env:FREEFALL_PYTHON = (Resolve-Path -LiteralPath "clients/windows/packaging/out/stage/brain/python/python.exe").Path
           $cargoArgs = @("test", "--locked", "--manifest-path", "clients/Cargo.toml", "-p", "freefall-windows")
+          cargo test --locked --manifest-path clients/Cargo.toml -p freefall-client-core --lib desktop_voice_sends_pcm_then_the_transcription_boundary
+          if ($LASTEXITCODE -ne 0) { throw "desktop voice protocol test failed" }
           cargo @cargoArgs --test brain_connection_hint --test brain_platform
           if ($LASTEXITCODE -ne 0) { throw "Windows client tests failed" }
           $tests = cargo @cargoArgs --test e2e_windows -- --list --format terse
