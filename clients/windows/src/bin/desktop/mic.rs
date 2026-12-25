@@ -1,3 +1,4 @@
+use std::cell::UnsafeCell;
 use std::mem::size_of;
 use std::sync::mpsc::{self, Receiver, Sender};
 
@@ -10,8 +11,8 @@ const CHUNK_BYTES: usize = (RATE / 20 * 2) as usize;
 const HEADER_BYTES: u32 = size_of::<WAVEHDR>() as u32;
 
 struct Buffer {
-    header: Box<WAVEHDR>,
-    samples: Box<[u8; CHUNK_BYTES]>,
+    header: Box<UnsafeCell<WAVEHDR>>,
+    samples: Box<UnsafeCell<[u8; CHUNK_BYTES]>>,
     prepared: bool,
 }
 
@@ -78,12 +79,12 @@ impl Microphone {
             running: false,
         };
         for _ in 0..4 {
-            let mut samples = Box::new([0; CHUNK_BYTES]);
-            let header = Box::new(WAVEHDR {
-                lpData: PSTR(samples.as_mut_ptr()),
+            let samples = Box::new(UnsafeCell::new([0; CHUNK_BYTES]));
+            let header = Box::new(UnsafeCell::new(WAVEHDR {
+                lpData: PSTR(samples.get().cast()),
                 dwBufferLength: CHUNK_BYTES as u32,
                 ..Default::default()
-            });
+            }));
             mic.buffers.push(Buffer {
                 header,
                 samples,
@@ -92,12 +93,12 @@ impl Microphone {
             let buffer = mic.buffers.last_mut().expect("new buffer");
             unsafe {
                 check(
-                    waveInPrepareHeader(input, &mut *buffer.header, HEADER_BYTES),
+                    waveInPrepareHeader(input, buffer.header.get(), HEADER_BYTES),
                     "Prepare microphone buffer",
                 )?;
                 buffer.prepared = true;
                 check(
-                    waveInAddBuffer(input, &mut *buffer.header, HEADER_BYTES),
+                    waveInAddBuffer(input, buffer.header.get(), HEADER_BYTES),
                     "Queue microphone buffer",
                 )?;
             }
@@ -112,12 +113,13 @@ impl Microphone {
             let Ok(address) = self.ready.try_recv() else { break };
             let buffer = self
                 .buffers
-                .iter_mut()
-                .find(|buffer| &*buffer.header as *const WAVEHDR as usize == address)
+                .iter()
+                .find(|buffer| buffer.header.get() as usize == address)
                 .ok_or("Windows returned an unknown microphone buffer")?;
-            let bytes = buffer.header.dwBytesRecorded as usize;
-            let pcm = buffer
-                .samples
+            // The driver has returned this buffer and cannot write it again
+            // until it is requeued.
+            let bytes = unsafe { (*buffer.header.get()).dwBytesRecorded as usize };
+            let pcm = unsafe { &*buffer.samples.get() }
                 .get(..bytes)
                 .ok_or("Windows returned an invalid microphone buffer size")?;
             if !pcm.is_empty() {
@@ -125,7 +127,7 @@ impl Microphone {
             }
             if self.running {
                 check(
-                    unsafe { waveInAddBuffer(self.input, &mut *buffer.header, HEADER_BYTES) },
+                    unsafe { waveInAddBuffer(self.input, buffer.header.get(), HEADER_BYTES) },
                     "Continue recording",
                 )?;
             }
@@ -144,7 +146,7 @@ impl Drop for Microphone {
         let _ = self.stop();
         for buffer in &mut self.buffers {
             if buffer.prepared {
-                unsafe { waveInUnprepareHeader(self.input, &mut *buffer.header, HEADER_BYTES) };
+                unsafe { waveInUnprepareHeader(self.input, buffer.header.get(), HEADER_BYTES) };
             }
         }
         // On a broken driver that refuses to close, the allocations must remain
