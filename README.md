@@ -4,7 +4,7 @@
 
 BFALL is an MIT-licensed distribution of [Freefall](https://github.com/walidboulanouar/freefall). The upstream copyright and license are in [LICENSE](LICENSE).
 
-The Windows build follows the upstream Windows preview. It supports typed requests, live screen capture, model configuration, and dry-run, guide, and app-bound background modes. The native voice interface, floating companion, and Drive consent flow belong to the upstream macOS app.
+The BFALL Windows Companion adds a floating window, push-to-talk with the configured speech provider, and spoken Guide responses. The separate terminal client still supports typed requests with live screen capture and dry-run, guide, and app-bound background modes. The full Drive consent flow belongs to the upstream macOS app.
 
 See the [BFALL Windows packaging instructions](clients/windows/README.md) for building and checking the EXE setup, MSI, portable ZIP, and SHA-256 manifest.
 

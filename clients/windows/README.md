@@ -135,7 +135,7 @@ particular apps, Windows versions and display configurations.
 the release client in `bin\` (added to PATH), the python.org Windows
 embeddable Python in `brain\python\` (version and SHA-256 pinned in the
 script), the brain and its dependencies next to it, `bfall-brain.cmd`
-to start it on loopback, and `bfall.cmd`, the Start menu entry. Only
+to start it on loopback, and `bfall.cmd`, the BFALL Terminal Start menu entry. Only
 `bin\` goes on PATH, so `bin\bfall-brain.cmd` runs the brain launcher one
 folder up: `bfall-brain.cmd` (arguments pass through, e.g. `--port 8799`)
 and `bfall` both work by name in a new terminal (public #1105).
@@ -196,7 +196,7 @@ and `bfall` both work by name in a new terminal (public #1105).
 - **What a user sees.** The installer shows the license, its progress and a
   last page that says where BFALL was installed and that it is in the
   Start menu (WiX's UI extension, pinned to the WiX version). The Start menu
-  entry "BFALL" (all users) runs `bfall.cmd`. It first says that the
+  entry "BFALL Terminal" (all users) runs `bfall.cmd`. It first says that the
   Windows preview plans each task and shows what it would do, and does not
   click or type yet. It starts the brain in its own minimized window through
   `bfall-brain.cmd`, unless a brain already answers. It waits up to a
@@ -292,4 +292,5 @@ pwsh clients/windows/packaging/build-distribution.ps1 -HostPython python
 The output directory is `clients/windows/packaging/out/distribution`. It contains
 `BFALL-windows-x64-setup.exe`, `BFALL-windows-x64.msi`,
 `BFALL-windows-x64-portable.zip`, and `SHA256SUMS`. Choose one installer,
-or extract the portable ZIP and run `bfall.cmd` from the extracted folder.
+or extract the portable ZIP and run `bin\bfall-desktop.exe`. The portable
+terminal launcher is `bfall.cmd`.

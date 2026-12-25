@@ -185,6 +185,7 @@ fn answer(client: &mut Client<WsTransport>, controls: &Controls, notify: &mpsc::
             Some(BrainEvent::Say(say)) => {
                 let _ = notify.send(Notice::Say(say.text));
             }
+            Some(BrainEvent::Label(label)) if label.label == "Paused" => return Ok(()),
             Some(BrainEvent::Label(label)) if !matches!(label.label.as_str(), "Paused" | "Listening") => {
                 let _ = notify.send(Notice::Status(label.label));
             }
@@ -198,6 +199,12 @@ fn answer(client: &mut Client<WsTransport>, controls: &Controls, notify: &mpsc::
             Some(BrainEvent::TaskUpdated(task)) if task.state == "done" => return Ok(()),
             Some(BrainEvent::TaskUpdated(task)) if task.state == "stopped" => {
                 return Err("BFALL stopped the request.".into());
+            }
+            Some(BrainEvent::Error(error)) if error.code == "audio" && error.message.contains("speech key") => {
+                return Err(format!(
+                    "{} Configure the key for the selected speech provider in your Windows user environment, then restart BFALL.",
+                    error.message.replace(" See Settings.", "")
+                ));
             }
             Some(BrainEvent::Error(error)) => return Err(error.message),
             _ => {}

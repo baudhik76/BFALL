@@ -11,10 +11,15 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription", "BFALL Windows client"
             VALUE "FileVersion", BFALL_VERSION_STRING
             VALUE "InternalName", "BFALL"
+#if BFALL_DESKTOP
+            VALUE "FileDescription", "BFALL Windows Companion"
+            VALUE "OriginalFilename", "bfall-desktop.exe"
+#else
+            VALUE "FileDescription", "BFALL Windows client"
             VALUE "OriginalFilename", "bfall.exe"
+#endif
             VALUE "ProductName", "BFALL"
             VALUE "ProductVersion", BFALL_VERSION_STRING
             VALUE "LegalCopyright", "Copyright (c) 2026 Freefall contributors"

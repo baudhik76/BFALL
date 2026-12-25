@@ -32,7 +32,6 @@ fn main() {
         .1;
 
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
-    let resource = out.join("BFALL.res");
     let version = [
         env!("CARGO_PKG_VERSION_MAJOR"),
         env!("CARGO_PKG_VERSION_MINOR"),
@@ -48,16 +47,20 @@ fn main() {
         ),
     )
     .expect("write the BFALL resource version");
-    let status = Command::new(compiler)
-        .current_dir("packaging")
-        .args(["/nologo", "/i"])
-        .arg(&out)
-        .arg("/fo")
-        .arg(&resource)
-        .arg("BFALL.rc")
-        .status()
-        .expect("start the Windows SDK resource compiler");
-    assert!(status.success(), "compile BFALL.exe resources");
-    println!("cargo:rustc-link-arg-bin=bfall={}", resource.display());
-    println!("cargo:rustc-link-arg-bin=bfall-desktop={}", resource.display());
+    for (binary, desktop) in [("bfall", "0"), ("bfall-desktop", "1")] {
+        let resource = out.join(format!("{binary}.res"));
+        let status = Command::new(&compiler)
+            .current_dir("packaging")
+            .args(["/nologo", "/d"])
+            .arg(format!("BFALL_DESKTOP={desktop}"))
+            .arg("/i")
+            .arg(&out)
+            .arg("/fo")
+            .arg(&resource)
+            .arg("BFALL.rc")
+            .status()
+            .expect("start the Windows SDK resource compiler");
+        assert!(status.success(), "compile {binary} resources");
+        println!("cargo:rustc-link-arg-bin={binary}={}", resource.display());
+    }
 }
