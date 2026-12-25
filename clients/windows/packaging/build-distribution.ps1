@@ -25,6 +25,7 @@ Copy-Item -LiteralPath $Msi -Destination (Join-Path $Dist $MsiName)
 
 $Wix = Join-Path $Build "tools\wix-$WixVersion\wix.exe"
 $Bal = "WixToolset.Bal.wixext/$WixVersion"
+$BalDll = Join-Path $Build ".wix/extensions/WixToolset.Bal.wixext/$WixVersion/wixext5/WixToolset.BootstrapperApplications.wixext.dll"
 $License = Join-Path $Build "license.rtf"
 $Icon = Join-Path $Here "BFALL.ico"
 $Setup = Join-Path $Dist $SetupName
@@ -32,7 +33,7 @@ Push-Location -LiteralPath $Build
 try {
   & $Wix extension add $Bal
   if ($LASTEXITCODE -ne 0) { throw "cannot add $Bal" }
-  & $Wix build (Join-Path $Here "Setup.wxs") -arch x64 -ext $Bal -d "Version=$Version" -d "MsiPath=$Msi" -d "IconPath=$Icon" -d "LicenseRtf=$License" -o $Setup
+  & $Wix build (Join-Path $Here "Setup.wxs") -arch x64 -ext $BalDll -d "Version=$Version" -d "MsiPath=$Msi" -d "IconPath=$Icon" -d "LicenseRtf=$License" -o $Setup
   if ($LASTEXITCODE -ne 0) { throw "BFALL setup build failed" }
 } finally {
   Pop-Location
