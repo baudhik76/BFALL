@@ -2,14 +2,14 @@
 //! records. Pure: no Win32 calls, so it is tested on any OS.
 //!
 //! Ported from the Windows port in the aievolutionpl/Voice-control-agent fork
-//! of Freefall, file `src/freefall/act/windows.py`, MIT licensed
+//! of upstream Freefall, file `src/freefall/act/windows.py`, MIT licensed
 //! (<https://github.com/aievolutionpl/Voice-control-agent/blob/main/LICENSE>):
 //! the virtual-key table, extended keys,
 //! the 65536-unit absolute pointer mapping, Unicode typing as UTF-16 units and
 //! the wheel range check.
 //!
 //! SendInput posts system input: it moves the user's pointer and goes to the
-//! foreground window. Freefall uses it only in drive mode. Background mode
+//! foreground window. BFALL uses it only in drive mode. Background mode
 //! acts through UI Automation patterns on the bound target instead.
 
 use freefall_client_core::lines::Button;
@@ -380,7 +380,7 @@ pub const EXTRA_INFO: usize = freefall_client_core::safety::EVENT_TAG as usize;
 /// ([`held_vks`]) and are left out.
 pub fn modifier_guard(is_down: &dyn Fn(u16) -> bool, agent_holds: &[u16]) -> Result<(), String> {
     if MODIFIER_VKS.iter().any(|vk| !agent_holds.contains(vk) && is_down(*vk)) {
-        return Err("bad_command: release Shift, Ctrl, Alt and Win before Freefall types".into());
+        return Err("bad_command: release Shift, Ctrl, Alt and Win before BFALL types".into());
     }
     Ok(())
 }

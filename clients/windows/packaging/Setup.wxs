@@ -1,0 +1,16 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="BFALL" Manufacturer="BFALL" Version="$(var.Version)"
+          UpgradeCode="C2843C7F-F855-44B6-8904-871B454AC848"
+          IconSourceFile="$(var.IconPath)"
+          HelpUrl="https://github.com/baudhik76/BFALL/issues"
+          AboutUrl="https://github.com/baudhik76/BFALL">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense"
+                                             LicenseFile="$(var.LicenseRtf)" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="$(var.MsiPath)" />
+    </Chain>
+  </Bundle>
+</Wix>

@@ -1,12 +1,12 @@
 <!--
-  Freefall for Windows: the client binary and the bundled brain (python.org's
+  BFALL for Windows: the client binary and the bundled brain (python.org's
   signed embeddable CPython with the brain and its pinned dependencies). WiX
   Toolset 5 and its UI extension, built by build-msi.ps1, which stages the
   files and passes the three variables below.
   Per-machine install into Program Files; bin\ goes on PATH. A Start menu
-  entry "Freefall" runs freefall.cmd, which starts the brain and asks for
+  entry "BFALL" runs bfall.cmd, which starts the brain and asks for
   tasks. The installer shows the license, progress, and a last page that says
-  where Freefall went and how to start it. Apps and features lists it.
+  where BFALL went and how to start it. Apps and features lists it.
 
   Built on the public msi job, which also installs it, checks the Start menu
   entry and the Apps and features entry, and removes it (check-msi.ps1).
@@ -14,32 +14,34 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
-      Name="Freefall"
-      Manufacturer="Freefall"
+      Name="BFALL"
+      Manufacturer="BFALL"
       Version="$(var.Version)"
-      UpgradeCode="8CE23E8A-4ACA-422D-93C7-FC73103F1D20"
+      UpgradeCode="581EEDE0-CAEC-45F3-B78D-3890F29D3083"
       Scope="perMachine"
       Compressed="yes">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Freefall is already installed." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of BFALL is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <!-- Apps and features: links. No Modify button (there is one feature):
          WixUI_Minimal below sets ARPNOMODIFY itself, and setting it here too
          fails the build (WIX0091, duplicate property). -->
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/walidboulanouar/freefall" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/walidboulanouar/freefall/issues" />
+    <Icon Id="BFALLIcon" SourceFile="$(var.StageDir)\BFALL.ico" />
+    <Property Id="ARPPRODUCTICON" Value="BFALLIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/baudhik76/BFALL" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/baudhik76/BFALL/issues" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="Freefall" />
+      <Directory Id="INSTALLFOLDER" Name="BFALL" />
     </StandardDirectory>
 
-    <!-- Everything build-msi.ps1 staged: bin\, brain\, freefall.cmd, freefall-brain.cmd, LICENSE.txt. -->
+    <!-- Everything build-msi.ps1 staged: bin\, brain\, bfall.cmd, bfall-brain.cmd, LICENSE.txt. -->
     <ComponentGroup Id="Staged" Directory="INSTALLFOLDER">
       <Files Include="$(var.StageDir)\**" />
     </ComponentGroup>
 
-    <Component Id="PathEntry" Directory="INSTALLFOLDER" Guid="5B0D6E43-2C55-4B7A-9E0E-4C1E8F0B9A21">
-      <Environment Id="FreefallPath" Name="PATH" Value="[INSTALLFOLDER]bin" Permanent="no" Part="last" Action="set" System="yes" />
+    <Component Id="PathEntry" Directory="INSTALLFOLDER" Guid="52714E4A-3489-4743-A90E-CEBE4262C66B">
+      <Environment Id="BFALLPath" Name="PATH" Value="[INSTALLFOLDER]bin" Permanent="no" Part="last" Action="set" System="yes" />
     </Component>
 
     <!-- The Start menu entry, for all users (ProgramMenuFolder is the common
@@ -47,17 +49,18 @@
          no new program ships for it. A shortcut's component needs a registry
          key path under HKCU (ICE43), as in WiX's own Start menu example. -->
     <StandardDirectory Id="ProgramMenuFolder">
-      <Component Id="StartMenuEntry" Guid="3F6C1B7A-9D2E-4E51-A8C4-6B0F2D9E7C13">
-        <Shortcut Id="FreefallStart"
-                  Name="Freefall"
-                  Description="Start the Freefall brain and give it tasks"
-                  Target="[INSTALLFOLDER]freefall.cmd"
+      <Component Id="StartMenuEntry" Guid="48C9E25B-E72F-483C-B7D7-8046312B3E90">
+        <Shortcut Id="BFALLStart"
+                  Name="BFALL"
+                  Description="Start the BFALL brain and give it tasks"
+                  Icon="BFALLIcon"
+                  Target="[INSTALLFOLDER]bfall.cmd"
                   WorkingDirectory="INSTALLFOLDER" />
-        <RegistryValue Root="HKCU" Key="Software\Freefall" Name="StartMenuEntry" Type="integer" Value="1" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\BFALL" Name="StartMenuEntry" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
 
-    <Feature Id="Main" Title="Freefall" Level="1">
+    <Feature Id="Main" Title="BFALL" Level="1">
       <ComponentGroupRef Id="Staged" />
       <ComponentRef Id="PathEntry" />
       <ComponentRef Id="StartMenuEntry" />
@@ -68,7 +71,7 @@
     <ui:WixUI Id="WixUI_Minimal" />
     <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
     <SetProperty Id="WIXUI_EXITDIALOGOPTIONALTEXT"
-                 Value="Freefall is installed in [INSTALLFOLDER]. Start it from the Start menu: Freefall."
+                 Value="BFALL is installed in [INSTALLFOLDER]. Start it from the Start menu: BFALL."
                  After="CostFinalize"
                  Sequence="ui" />
   </Package>

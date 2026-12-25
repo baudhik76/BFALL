@@ -1,10 +1,15 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-logo-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/freefall-logo-light.png">
-    <img src="assets/freefall-logo-light.png" alt="Freefall" width="320">
-  </picture>
-</h1>
+<p align="center"><img src="assets/bfall.png" width="96" height="96" alt="BFALL icon"></p>
+
+# BFALL
+
+BFALL is an MIT-licensed distribution of [Freefall](https://github.com/walidboulanouar/freefall). The upstream copyright and license are in [LICENSE](LICENSE).
+
+The Windows build follows the upstream Windows preview. It supports typed requests, live screen capture, model configuration, and dry-run, guide, and app-bound background modes. The native voice interface, floating companion, and Drive consent flow belong to the upstream macOS app.
+
+See the [BFALL Windows packaging instructions](clients/windows/README.md) for building and checking the EXE setup, MSI, portable ZIP, and SHA-256 manifest.
+
+<details>
+<summary>Upstream Freefall documentation</summary>
 
 <p align="center">
   <a href="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push" alt="CI on main"></a>
@@ -624,3 +629,5 @@ make test                     # Python tests, then Swift tests (CI runs the same
 MIT. See [LICENSE](LICENSE).
 
 The optional pointer lane talks to [Dexter-1 0.8B](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) by Steelman Labs, whose model and [server code](https://github.com/Steelman-Labs/dexter) are licensed under Apache 2.0. Neither is bundled; you run the server yourself.
+
+</details>
