@@ -31,10 +31,28 @@ fn main() {
         .expect("Windows SDK resource compiler (x64)")
         .1;
 
-    let resource = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR")).join("BFALL.res");
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
+    let resource = out.join("BFALL.res");
+    let version = [
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR"),
+        env!("CARGO_PKG_VERSION_PATCH"),
+        "0",
+    ];
+    std::fs::write(
+        out.join("version.h"),
+        format!(
+            "#define BFALL_VERSION {}\n#define BFALL_VERSION_STRING \"{}\"\n",
+            version.join(","),
+            version.join(".")
+        ),
+    )
+    .expect("write the BFALL resource version");
     let status = Command::new(compiler)
         .current_dir("packaging")
-        .args(["/nologo", "/fo"])
+        .args(["/nologo", "/i"])
+        .arg(&out)
+        .arg("/fo")
         .arg(&resource)
         .arg("BFALL.rc")
         .status()

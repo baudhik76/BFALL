@@ -36,6 +36,23 @@ jobs:
           $dist = "clients/windows/packaging/out/distribution"
           clients/windows/packaging/check-msi.ps1 -Msi "$dist/BFALL-windows-x64.msi" -Version 0.3.1
           clients/windows/packaging/check-distribution.ps1 -Distribution $dist
+      - name: Exercise the Windows client on the runner desktop
+        shell: pwsh
+        env:
+          FREEFALL_WINDOWS_E2E: '1'
+        run: |
+          $env:FREEFALL_PYTHON = (Resolve-Path -LiteralPath "clients/windows/packaging/out/stage/brain/python/python.exe").Path
+          $cargoArgs = @("test", "--locked", "--manifest-path", "clients/Cargo.toml", "-p", "freefall-windows")
+          cargo @cargoArgs --test brain_connection_hint --test brain_platform
+          if ($LASTEXITCODE -ne 0) { throw "Windows client tests failed" }
+          $tests = cargo @cargoArgs --test e2e_windows -- --list --format terse
+          if ($LASTEXITCODE -ne 0) { throw "cannot list Windows desktop tests" }
+          $cases = @($tests | Where-Object { $_ -match ': test$' } | ForEach-Object { $_ -replace ': test$', '' })
+          if (-not $cases.Count) { throw "no Windows desktop tests found" }
+          foreach ($case in $cases) {
+            cargo @cargoArgs --test e2e_windows -- --exact $case --test-threads=1 --nocapture
+            if ($LASTEXITCODE -ne 0) { throw "Windows desktop test failed: $case" }
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: BFALL-windows-x64

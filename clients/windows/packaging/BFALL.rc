@@ -1,6 +1,10 @@
+#include "version.h"
+
 1 ICON "BFALL.ico"
 
 1 VERSIONINFO
+FILEVERSION BFALL_VERSION
+PRODUCTVERSION BFALL_VERSION
 FILETYPE 0x1L
 BEGIN
     BLOCK "StringFileInfo"
@@ -8,9 +12,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "FileDescription", "BFALL Windows client"
+            VALUE "FileVersion", BFALL_VERSION_STRING
             VALUE "InternalName", "BFALL"
             VALUE "OriginalFilename", "bfall.exe"
             VALUE "ProductName", "BFALL"
+            VALUE "ProductVersion", BFALL_VERSION_STRING
             VALUE "LegalCopyright", "Copyright (c) 2026 Freefall contributors"
         END
     END
