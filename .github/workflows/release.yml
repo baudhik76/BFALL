@@ -46,7 +46,7 @@ jobs:
   dmg:
     name: dmg
     needs: version
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 90
     # The signing and notary secrets live in this environment only (Settings,
     # Environments, release), so no other job or workflow can read them.
