@@ -35,7 +35,7 @@ function Test-Client([string] $Folder) {
       Start-Sleep -Milliseconds 100
       $Companion.Refresh()
       if ($Companion.HasExited) { throw "companion exited before showing its window ($($Companion.ExitCode))" }
-    } while (-not $Companion.MainWindowHandle -and [DateTime]::UtcNow -lt $Deadline)
+    } while ($Companion.MainWindowTitle -cne "BFALL Companion" -and [DateTime]::UtcNow -lt $Deadline)
     if ($Companion.MainWindowTitle -cne "BFALL Companion") {
       throw "expected the floating BFALL Companion window, got '$($Companion.MainWindowTitle)'"
     }
