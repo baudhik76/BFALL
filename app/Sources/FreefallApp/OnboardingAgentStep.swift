@@ -199,7 +199,7 @@ extension OnboardingView {
                     ChatGPTSignInControls(state: state)
                 }
             }
-            Text("Freefall only asks each tool whether it is signed in. It never opens their sign-in files.")
+            Text("BFALL only asks each tool whether it is signed in. It never opens their sign-in files.")
                 .font(.caption).foregroundStyle(OB.ink2)
         }
     }

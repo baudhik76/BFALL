@@ -1,10 +1,4 @@
-# On a v* tag: build the downloads whose build scripts are in the tree, then
-# a DRAFT release with them, SHA256SUMS, an SBOM and build provenance
-# attestations. Never publishes: a maintainer reads the draft and publishes it.
-#   Freefall-macOS.dmg              scripts/build_dmg.sh, checked by scripts/check_dmg.sh
-#   Freefall-linux-x86_64.AppImage  clients/linux/packaging/build-appimage.sh
-#   Freefall-windows-x64.msi        clients/windows/packaging/build-msi.ps1 (bundles the
-#                                   pinned python.org embeddable Python, signed by the PSF)
+# Builds the Windows and macOS installers and stages a GitHub release draft.
 # The DMG is ad-hoc signed and not notarized until five secrets exist in the
 # `release` environment: MACOS_CERT_P12 (base64 of the Developer ID
 # Application .p12), MACOS_CERT_PASSWORD, NOTARY_KEY (the App Store Connect
@@ -12,11 +6,11 @@
 # DMG are signed with the hardened runtime, notarized and stapled. Some but not
 # all of them fails the job. MACOS_SIGN_ID is optional: without it the
 # identity is the one Developer ID Application certificate in the .p12.
-name: Release
+name: BFALL Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["bfall-v*"]
 
 permissions:
   contents: read
@@ -41,9 +35,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: The tag is v<pyproject.toml version>
+      - name: The tag is bfall-v<pyproject.toml version>
         run: |
-          want="v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          want="bfall-v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           if [ "$GITHUB_REF_NAME" != "$want" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match pyproject.toml ($want): bump the version files before tagging"
             exit 1
@@ -149,12 +143,12 @@ jobs:
         if: steps.has.outputs.dmg == 'true'
         run: |
           mkdir -p out
-          cp dist/Freefall.dmg out/Freefall-macOS.dmg
+          cp dist/Freefall.dmg out/BFALL-macOS.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: steps.has.outputs.dmg == 'true'
         with:
           name: release-dmg
-          path: out/Freefall-macOS.dmg
+          path: out/BFALL-macOS.dmg
           if-no-files-found: error
           retention-days: 7
       - name: Remove the keychain and key
@@ -162,47 +156,6 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"
           if [ -f "$RUNNER_TEMP/signing.keychain-db" ]; then security delete-keychain "$RUNNER_TEMP/signing.keychain-db"; fi
-
-  appimage:
-    name: appimage
-    needs: version
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Is the AppImage build in this tree?
-        id: has
-        run: |
-          if [ -x clients/linux/packaging/build-appimage.sh ]; then echo "appimage=true" >> "$GITHUB_OUTPUT"
-          else echo "appimage=false" >> "$GITHUB_OUTPUT"; echo "::notice::no AppImage build script: no AppImage in this release"; fi
-      - name: System packages (PipeWire headers, clang)
-        if: steps.has.outputs.appimage == 'true'
-        run: |
-          # Nothing comes from the runner's preinstalled packages.microsoft.com
-          # source; drop it so an outage there cannot fail apt-get update.
-          { grep -rls 'packages\.microsoft\.com' /etc/apt/sources.list.d || true; } | xargs -r sudo rm -f
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libpipewire-0.3-dev clang file
-      - name: Rust toolchain (pinned)
-        if: steps.has.outputs.appimage == 'true'
-        run: |
-          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
-          rustup default "$RUST_TOOLCHAIN"
-      - name: Build the AppImage
-        if: steps.has.outputs.appimage == 'true'
-        run: |
-          clients/linux/packaging/build-appimage.sh
-          mkdir -p out
-          cp .scratch/appimage/Freefall-x86_64.AppImage out/Freefall-linux-x86_64.AppImage
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: steps.has.outputs.appimage == 'true'
-        with:
-          name: release-appimage
-          path: out/Freefall-linux-x86_64.AppImage
-          if-no-files-found: error
-          retention-days: 7
 
   msi:
     name: msi
@@ -226,7 +179,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+)') { throw "tag $env:TAG is not vMAJOR.MINOR.PATCH" }
+          if ($env:TAG -notmatch '^bfall-v(\d+\.\d+\.\d+)') { throw "tag $env:TAG is not bfall-vMAJOR.MINOR.PATCH" }
           $version = $Matches[1]
           clients/windows/packaging/build-msi.ps1 -HostPython python -Version $version
           # What the package ships: launchers, Start menu entry, PATH, setup
@@ -236,17 +189,17 @@ jobs:
           # Install it on this runner, check what a user sees, and remove it.
           clients/windows/packaging/check-msi.ps1 -Msi "clients/windows/packaging/out/Freefall-$version-x64.msi" -Version $version
           New-Item -ItemType Directory -Force -Path out | Out-Null
-          Copy-Item "clients/windows/packaging/out/Freefall-$version-x64.msi" out/Freefall-windows-x64.msi
+          Copy-Item "clients/windows/packaging/out/Freefall-$version-x64.msi" out/BFALL-windows-x64.msi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: release-msi
-          path: out/Freefall-windows-x64.msi
+          path: out/BFALL-windows-x64.msi
           if-no-files-found: error
           retention-days: 7
 
   release:
     name: draft-release
-    needs: [version, dmg, appimage, msi]
+    needs: [version, dmg, msi]
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -265,25 +218,11 @@ jobs:
           pattern: release-*
           path: dist
           merge-multiple: true
-      - name: Homebrew cask with this version and the DMG's SHA-256 (when the cask is in the tree)
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          mkdir -p dist
-          if [ -f packaging/homebrew/freefall.rb ] && [ -f dist/Freefall-macOS.dmg ]; then
-            sum="$(sha256sum dist/Freefall-macOS.dmg | cut -d' ' -f1)"
-            python3 scripts/ci/fill_cask.py packaging/homebrew/freefall.rb "${TAG#v}" "$sum" dist/freefall.rb
-            echo "Homebrew cask: freefall.rb, version ${TAG#v}, sha256 $sum (copy it to the tap)" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::notice::no packaging/homebrew/freefall.rb or no DMG: no cask in this release"
-          fi
-      - name: SBOM (SPDX, from the dependency graph)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/dependency-graph/sbom" --jq .sbom > dist/freefall-sbom.spdx.json
       - name: SHA256SUMS
         working-directory: dist
         run: |
+          test -s BFALL-macOS.dmg
+          test -s BFALL-windows-x64.msi
           sha256sum -- * > ../SHA256SUMS
           mv ../SHA256SUMS SHA256SUMS
           cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
@@ -298,18 +237,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        # Uploads only into a draft: a release that is already published is never changed.
-        # The notes are docs/release-notes/<tag>.md when the tree has it (written
-        # for the release), else GitHub's generated list of merged pull requests.
         run: |
-          notes="docs/release-notes/$TAG.md"
-          if [ -f "$notes" ]; then how=(--notes-file "$notes"); else how=(--generate-notes); fi
           d=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
           case "$d" in
-            true)
-              gh release upload "$TAG" dist/* --clobber
-              if [ -f "$notes" ]; then gh release edit "$TAG" --notes-file "$notes"; fi
-              ;;
-            none) gh release create "$TAG" dist/* --draft --verify-tag "${how[@]}" --title "Freefall $TAG" ;;
-            *) echo "::error::$TAG is already published; not uploading"; exit 1 ;;
+            true) gh release upload "$TAG" dist/* --clobber ;;
+            none) gh release create "$TAG" dist/* --draft --verify-tag --title "BFALL $(echo "$TAG" | sed 's/^bfall-v//')" --notes "BFALL is an MIT-licensed distribution of [Freefall](https://github.com/walidboulanouar/freefall). Includes a Windows x64 preview and a macOS 14+ build for Apple silicon. Each download can be checked against SHA256SUMS." ;;
+            *) echo "::error::$TAG is already published"; exit 1 ;;
           esac

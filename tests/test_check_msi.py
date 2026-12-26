@@ -38,7 +38,7 @@ def good() -> dict:
             d("TARGETDIR", "", "SourceDir"),
             d("ProgramFiles64Folder", "TARGETDIR", "PFiles64"),
             d("ProgramMenuFolder", "TARGETDIR", "."),
-            d("INSTALLFOLDER", "ProgramFiles64Folder", "Freefall"),
+            d("INSTALLFOLDER", "ProgramFiles64Folder", "BFALL"),
             d(BIN, "INSTALLFOLDER", "bin"),
             d(BRAIN, "INSTALLFOLDER", "brain"),
             d(PY, BRAIN, "pyth~1|python"),
@@ -59,7 +59,7 @@ def good() -> dict:
             {
                 "Shortcut": "FreefallStart",
                 "Directory_": "ProgramMenuFolder",
-                "Name": "Freefall",
+                "Name": "BFALL",
                 "Target": "[INSTALLFOLDER]freefall.cmd",
             }
         ],
@@ -71,7 +71,7 @@ def good() -> dict:
                 "Action": "SetWIXUI_EXITDIALOGOPTIONALTEXT",
                 "Type": "51",
                 "Source": "WIXUI_EXITDIALOGOPTIONALTEXT",
-                "Target": "Freefall is installed in [INSTALLFOLDER]. Start it from the Start menu: Freefall.",
+                "Target": "BFALL is installed in [INSTALLFOLDER]. Start it from the Start menu: BFALL.",
             }
         ],
         "Property": [{"Property": "UpgradeCode", "Value": "{8CE23E8A-4ACA-422D-93C7-FC73103F1D20}"}],

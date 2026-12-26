@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  Install the built Freefall MSI, check what a user sees, then remove it.
+  Install the built BFALL MSI, check what a user sees, then remove it.
 
 .DESCRIPTION
   For a throwaway Windows machine (the msi CI job), run as administrator. It
   installs the MSI silently and checks:
-  - Apps and features lists Freefall (an uninstall entry named Freefall, with
+  - Apps and features lists BFALL (an uninstall entry named BFALL, with
     its version and the uninstall command);
-  - the Start menu entry "Freefall" points at freefall.cmd in the install folder;
+  - the Start menu entry "BFALL" points at freefall.cmd in the install folder;
   - the installed files are there, and the installed brain imports, with the
     parts of pywin32 that mcp uses;
   - bin\ is on the machine PATH, and freefall-brain.cmd and freefall-windows.exe
@@ -34,8 +34,8 @@ if (-not $Version) {
   $Version = $Matches[1]
 }
 $Logs = Split-Path -Parent $Msi
-$InstallDir = Join-Path $env:ProgramFiles "Freefall"
-$Shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\Freefall.lnk"
+$InstallDir = Join-Path $env:ProgramFiles "BFALL"
+$Shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\BFALL.lnk"
 $UninstallKeys = @(
   "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
   "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
@@ -43,7 +43,7 @@ $UninstallKeys = @(
 
 function Get-AppsEntry {
   @(Get-ItemProperty -Path $UninstallKeys -ErrorAction SilentlyContinue |
-    Where-Object { $_.PSObject.Properties["DisplayName"] -and $_.DisplayName -ceq "Freefall" })
+    Where-Object { $_.PSObject.Properties["DisplayName"] -and $_.DisplayName -ceq "BFALL" })
 }
 
 function Invoke-Msiexec([string[]] $Arguments) {
@@ -52,16 +52,16 @@ function Invoke-Msiexec([string[]] $Arguments) {
   if ($p.ExitCode -notin @(0, 3010, 1641)) { throw "msiexec $($Arguments -join ' ') exited with $($p.ExitCode)" }
 }
 
-if (Get-AppsEntry) { throw "Freefall is already installed on this machine; this check needs a clean one" }
+if (Get-AppsEntry) { throw "BFALL is already installed on this machine; this check needs a clean one" }
 
 Write-Host "install"
 Invoke-Msiexec @("/i", "`"$Msi`"", "/qn", "/norestart", "/l*v", "`"$(Join-Path $Logs 'install.log')`"")
 
 $Entry = @(Get-AppsEntry)
-if ($Entry.Count -ne 1) { throw "Apps and features: expected one Freefall entry, found $($Entry.Count)" }
+if ($Entry.Count -ne 1) { throw "Apps and features: expected one BFALL entry, found $($Entry.Count)" }
 $Entry = $Entry[0]
 if ($Entry.DisplayVersion -ne $Version) { throw "Apps and features: version $($Entry.DisplayVersion), expected $Version" }
-if ($Entry.Publisher -ne "Freefall") { throw "Apps and features: publisher '$($Entry.Publisher)'" }
+if ($Entry.Publisher -ne "BFALL") { throw "Apps and features: publisher '$($Entry.Publisher)'" }
 if (-not ($Entry.UninstallString -match "MsiExec\.exe")) { throw "Apps and features: no uninstall command ($($Entry.UninstallString))" }
 Write-Host "Apps and features: $($Entry.DisplayName) $($Entry.DisplayVersion)"
 
@@ -109,7 +109,7 @@ if (-not (Test-Path -LiteralPath $Shortcut)) { throw "no Start menu entry at $Sh
 $Link = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
 $Want = Join-Path $InstallDir "freefall.cmd"
 if ($Link.TargetPath -ne $Want) { throw "the Start menu entry points at '$($Link.TargetPath)', expected '$Want'" }
-Write-Host "Start menu: Freefall -> $($Link.TargetPath)"
+Write-Host "Start menu: BFALL -> $($Link.TargetPath)"
 
 $Python = Join-Path $InstallDir "brain\python\python.exe"
 & $Python -I -B -c "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
@@ -117,7 +117,7 @@ if ($LASTEXITCODE -ne 0) { throw "the installed brain does not import" }
 
 Write-Host "uninstall"
 Invoke-Msiexec @("/x", "`"$Msi`"", "/qn", "/norestart", "/l*v", "`"$(Join-Path $Logs 'uninstall.log')`"")
-if (Get-AppsEntry) { throw "Apps and features still lists Freefall after uninstall" }
+if (Get-AppsEntry) { throw "Apps and features still lists BFALL after uninstall" }
 if (Test-Path -LiteralPath $Shortcut) { throw "the Start menu entry is still there after uninstall" }
 if (Test-Path -LiteralPath $InstallDir) { throw "$InstallDir is still there after uninstall" }
 if ((Get-MachinePathEntries) -contains $BinDir) { throw "machine PATH still has $BinDir after uninstall" }

@@ -220,7 +220,7 @@ public final class UpdateInstaller {
         return (d["CFBundleIdentifier"] as? String, d["CFBundleShortVersionString"] as? String)
     }
 
-    /// Mount the DMG read-only, copy its Freefall.app next to the running
+    /// Mount the DMG read-only, copy its BFALL.app next to the running
     /// app as .Freefall-update.app, detach, then check the copy: same bundle
     /// id, the version the manifest promised, a signature we trust.
     public func stage(dmg: URL, runningApp: URL, expectedVersion: String, manifestTeamID: String?) throws -> Staged {
@@ -235,14 +235,14 @@ public final class UpdateInstaller {
                 mounter.detach(mount, device: device)
                 try? fm.removeItem(at: mount)
             }
-            let source = mount.appendingPathComponent("Freefall.app")
+            let source = mount.appendingPathComponent("BFALL.app")
             // attributesOfItem does not follow a final symlink (lstat): a link
-            // named Freefall.app pointing anywhere else is refused, not copied.
+            // named BFALL.app pointing anywhere else is refused, not copied.
             guard let type = (try? fm.attributesOfItem(atPath: source.path))?[.type] as? FileAttributeType else {
-                throw UpdateInstall.Failure("The disk image has no Freefall.app, so nothing was installed.")
+                throw UpdateInstall.Failure("The disk image has no BFALL.app, so nothing was installed.")
             }
             guard type == .typeDirectory else {
-                throw UpdateInstall.Failure("The disk image's Freefall.app is a link or a file, not an app, so nothing was installed.")
+                throw UpdateInstall.Failure("The disk image's BFALL.app is a link or a file, not an app, so nothing was installed.")
             }
             try fm.copyItem(at: source, to: staged)
         } catch let f as UpdateInstall.Failure {

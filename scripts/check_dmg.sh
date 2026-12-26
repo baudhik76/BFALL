@@ -29,7 +29,7 @@ echo "== self-test output: $OUT"
 echo "== mount $DMG (read-only)"
 hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$MNT" "$DMG"
 trap 'hdiutil detach -quiet "$MNT" 2>/dev/null || hdiutil detach -quiet -force "$MNT" 2>/dev/null || true' EXIT INT TERM
-APP="$MNT/Freefall.app"
+APP="$MNT/BFALL.app"
 PY="$APP/Contents/Resources/brain/python/bin/python3"
 [ -x "$PY" ] || fail "no bundled brain at $PY"
 codesign --verify --strict --deep "$APP" || fail "the app's signature does not verify"

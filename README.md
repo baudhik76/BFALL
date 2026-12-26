@@ -1,3 +1,13 @@
+# BFALL
+
+BFALL is an MIT-licensed distribution of [Freefall](https://github.com/walidboulanouar/freefall).
+
+Download the Windows x64 MSI or the macOS DMG for Apple silicon from the [BFALL releases](https://github.com/baudhik76/BFALL/releases). The macOS build requires macOS 14 or later. Check the download against the release's SHA256SUMS.
+
+## Upstream Freefall documentation
+
+The documentation below describes the original Freefall project and its own downloads.
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-logo-dark.png">

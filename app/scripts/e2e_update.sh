@@ -15,7 +15,7 @@ FREEFALL_CLIENT="$ROOT/app/.build/debug/freefall-client"
 FAKE="$ROOT/tests/fake_github.py"
 W="$ROOT/.scratch/e2e-update"
 APPS="$W/Applications"
-APP="$APPS/Freefall.app"
+APP="$APPS/BFALL.app"
 PROFILE="$W/profile"
 ID="ai.freefall.app.e2e-stub"
 
@@ -55,7 +55,7 @@ make_app() {  # make_app DIR VERSION
 
 # ------------------------------------------------------------------ fixtures
 make_app "$APP" 0.2.0
-make_app "$W/v3/Freefall.app" 0.3.0
+make_app "$W/v3/BFALL.app" 0.3.0
 /usr/bin/hdiutil create -quiet -volname Freefall -srcfolder "$W/v3" -format UDZO -ov "$W/Freefall-macOS.dmg"
 "$PY" -I "$FAKE" keygen --private "$W/key.b64" --public "$W/keys.json"
 "$PY" -I "$FAKE" release --dir "$W/feed" --version 0.3.0 --asset "macos-arm64=$W/Freefall-macOS.dmg" --key "$W/key.b64" >/dev/null
@@ -72,7 +72,7 @@ echo "fixtures ready in $(( $(date +%s) - T0 ))s, fake GitHub at $FREEFALL_UPDAT
 upd() { "$FREEFALL_CLIENT" update "$@" --app "$APP" --profile "$PROFILE" --python "$PY" 2>>"$W/freefall-client.err"; }
 unchanged() {  # the installed stub is still 0.2.0, nothing staged next to it
   [ "$(version "$APP")" = 0.2.0 ] || die "$1: the installed app changed"
-  [ "$(ls -A "$APPS")" = Freefall.app ] || die "$1: something was left next to the app: $(ls -A "$APPS")"
+  [ "$(ls -A "$APPS")" = BFALL.app ] || die "$1: something was left next to the app: $(ls -A "$APPS")"
 }
 refused() {  # refused NAME WORDS: install must fail with WORDS and change nothing
   if out=$(upd install --confirm download,restart); then die "$1 was installed: $out"; fi
@@ -114,7 +114,7 @@ out=$(upd install --confirm download,restart) || die "install failed: $out"
 echo "$out" | sed 's/^/     /'
 [ "$(version "$APP")" = 0.3.0 ] || die "installed app is $(version "$APP")"
 [ "$(version "$PROFILE/Freefall-previous.app")" = 0.2.0 ] || die "previous app not kept"
-[ "$(ls -A "$APPS")" = Freefall.app ] || die "left over next to the app: $(ls -A "$APPS")"
+[ "$(ls -A "$APPS")" = BFALL.app ] || die "left over next to the app: $(ls -A "$APPS")"
 /usr/bin/codesign --verify --strict "$APP" || die "installed app signature broken"
 [ "$("$APP/Contents/MacOS/Freefall")" = "stub 0.3.0" ] || die "installed app does not run"
 ok "upgraded 0.2.0 -> 0.3.0 in $(( $(date +%s) - T1 ))s, old one kept in the profile"
