@@ -38,8 +38,8 @@ def wxs() -> ET.Element:
 
 def test_the_package_keeps_its_identity():
     pkg = wxs().find(f"{W}Package")
-    # The same upgrade code, so a new MSI upgrades the v0.2.0 one in place.
-    assert pkg.get("UpgradeCode") == "8CE23E8A-4ACA-422D-93C7-FC73103F1D20"
+    # BFALL upgrades its own installations using a separate upgrade code.
+    assert pkg.get("UpgradeCode") == "82D0D419-A340-42A4-828A-F830BB1B1626"
     assert pkg.get("Scope") == "perMachine" and pkg.get("Name") == pkg.get("Manufacturer") == "BFALL"
     assert pkg.find(f"{W}MajorUpgrade") is not None
 
