@@ -38,7 +38,7 @@ jobs:
       - name: The tag is bfall-v<pyproject.toml version>
         run: |
           want="bfall-v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
-          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+          if [[ "$GITHUB_REF_NAME" != "$want" && ! "$GITHUB_REF_NAME" =~ ^"$want"-[1-9][0-9]*$ ]]; then
             echo "::error::tag $GITHUB_REF_NAME does not match pyproject.toml ($want): bump the version files before tagging"
             exit 1
           fi
@@ -241,6 +241,6 @@ jobs:
           d=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
           case "$d" in
             true) gh release upload "$TAG" dist/* --clobber ;;
-            none) gh release create "$TAG" dist/* --draft --verify-tag --title "BFALL $(echo "$TAG" | sed 's/^bfall-v//')" --notes "BFALL is an MIT-licensed distribution of [Freefall](https://github.com/walidboulanouar/freefall). Includes a Windows x64 preview and a macOS 14+ build for Apple silicon. Each download can be checked against SHA256SUMS." ;;
+            none) gh release create "$TAG" dist/* --draft --verify-tag --title "BFALL $(echo "$TAG" | sed -E 's/^bfall-v//; s/-[0-9]+$//')" --notes "BFALL is an MIT-licensed distribution of [Freefall](https://github.com/walidboulanouar/freefall). Includes a Windows x64 preview and a macOS 14+ build for Apple silicon. Each download can be checked against SHA256SUMS." ;;
             *) echo "::error::$TAG is already published"; exit 1 ;;
           esac
